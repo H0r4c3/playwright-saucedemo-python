@@ -1,0 +1,59 @@
+# -------------------------
+# Python
+# -------------------------
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pdb
+*.egg-info/
+*.egg
+*.log
+.pytest_cache/
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Environment variables
+.env
+.env.*
+
+# -------------------------
+# Playwright
+# -------------------------
+
+# Playwright test output
+results_Playwright/
+playwright-report/
+blob-report/
+trace.zip
+*.zip
+
+# Playwright videos & screenshots
+videos/
+screenshots/
+
+# Playwright downloads folder (if used)
+downloads/
+
+# -------------------------
+# Node (if using Playwright Test with JS/TS)
+# -------------------------
+node_modules/
+package-lock.json
+yarn.lock
+
+# -------------------------
+# IDE / Editor
+# -------------------------
+.vscode/
+.idea/
+*.swp
+
+# -------------------------
+# OS files
+# -------------------------
+.DS_Store
+Thumbs.db

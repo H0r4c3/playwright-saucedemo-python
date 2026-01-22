@@ -1,0 +1,153 @@
+2026-01-19 20:30:49.115 [warning] Working directory resolves to different path: c:\Users\Horace.000\eclipse-workspace\Python_Project_6_Online_Courses\Freelancing\Playwright_F\Project3_saucedemo.com -> C:\Users\Horace.000\eclipse-workspace\Python_Project_6_Online_Courses\Freelancing\Playwright_F\Project3_saucedemo.com. Checking for symlinks in parent directories.
+2026-01-19 20:30:49.115 [info] arg: --rootdir already exists in args, not adding.
+2026-01-19 20:30:49.115 [info] Environment variables set for pytest discovery: PYTHONPATH=c:\Users\Horace.000\.vscode\extensions\ms-python.python-2026.0.0-win32-x64\python_files;C:\Users\Horace.000\AppData\Local\Programs\Python\Python313;C:\Users\Horace.000\AppData\Local\Programs\Python\Python313\Scripts;C:\Users\Horace.000\AppData\Local\Programs\Python\Python313\Lib;C:\Users\Horace.000\AppData\Local\Programs\Python\Python313\site-packages;C:\Users\Horace.000\AppData\Local\Programs\Python\Python313\DLLs;C:\Users\Horace.000\AppData\Local\Programs\Python\Python310;C:\Users\Horace.000\AppData\Local\Programs\Python\Python310\Scripts;C:\Users\Horace.000\AppData\Local\Programs\Python\Python310\Lib;C:\Users\Horace.000\AppData\Local\Programs\Python\Python310\DLLs;C:\Users\Horace.000\AppData\Local\Programs\Python\Python310\site-packages;C:\Users\Horace.000\eclipse-workspace\Python_Project_6_Online_Courses;C:\Users\Horace.000\AppData\Local\Programs\Python\Python310\EdgeDriverServer\msedgedriver_win64.exe;, TEST_RUN_PIPE=\\.\pipe\python-test-discovery-160b099ccaa541009178
+2026-01-19 20:30:49.115 [info] Using execution factory for pytest discovery in workspace c:\Users\Horace.000\eclipse-workspace\Python_Project_6_Online_Courses\Freelancing\Playwright_F\Project3_saucedemo.com
+2026-01-19 20:30:49.127 [info] > ./../venv-playwright-F/Scripts/python.exe -m pytest -p vscode_pytest --collect-only tests --rootdir=.
+2026-01-19 20:30:49.127 [info] cwd: .
+2026-01-19 20:30:49.127 [info] Started pytest discovery subprocess (execution factory) for workspace c:\Users\Horace.000\eclipse-workspace\Python_Project_6_Online_Courses\Freelancing\Playwright_F\Project3_saucedemo.com
+2026-01-19 20:30:49.629 [info] 
+Pytest rootpath: c:\Users\Horace.000\eclipse-workspace\Python_Project_6_Online_Courses\Freelancing\Playwright_F\Project3_saucedemo.com
+
+2026-01-19 20:30:49.629 [info] *** SESSION START: Creating c:\Users\Horace.000\eclipse-workspace\Python_Project_6_Online_Courses\Freelancing\Playwright_F\Project3_saucedemo.com\results_Playwright\2026-01-19_20-30-49 ***
+
+======================================================================
+📁 PROJECT CONFIGURATION
+======================================================================
+Project Root: c:\Users\Horace.000\eclipse-workspace\Python_Project_6_Online_Courses\Freelancing\Playwright_F\Project3_saucedemo.com
+Results Dir:  c:\Users\Horace.000\eclipse-workspace\Python_Project_6_Online_Courses\Freelancing\Playwright_F\Project3_saucedemo.com\results_Playwright\2026-01-19_20-30-49
+HTML Report:  c:\Users\Horace.000\eclipse-workspace\Python_Project_6_Online_Courses\Freelancing\Playwright_F\Project3_saucedemo.com\results_Playwright\2026-01-19_20-30-49\test-report.html
+Log File:     c:\Users\Horace.000\eclipse-workspace\Python_Project_6_Online_Courses\Freelancing\Playwright_F\Project3_saucedemo.com\results_Playwright\2026-01-19_20-30-49\test-logs.log
+======================================================================
+
+
+2026-01-19 20:30:49.639 [info] ============================= test session starts =============================
+platform win32 -- Python 3.13.1, pytest-8.4.2, pluggy-1.6.0 -- c:\Users\Horace.000\eclipse-workspace\Python_Project_6_Online_Courses\Freelancing\Playwright_F\venv-playwright-F\Scripts\python.exe
+
+2026-01-19 20:30:49.643 [info] cachedir: .pytest_cache
+metadata: {'Python': '3.13.1', 'Platform': 'Windows-11-10.0.26200-SP0', 'Packages': {'pytest': '8.4.2', 'pluggy': '1.6.0'}, 'Plugins': {'allure-pytest': '2.15.2', 'base-url': '2.1.0', 'html': '4.1.1', 'metadata': '3.1.1', 'playwright': '0.7.1'}, 'JAVA_HOME': 'C:\\PROGRA~1\\Java\\JDK-11~1.2', 'Base URL': ''}
+rootdir: c:\Users\Horace.000\eclipse-workspace\Python_Project_6_Online_Courses\Freelancing\Playwright_F\Project3_saucedemo.com
+configfile: pytest.ini
+plugins: allure-pytest-2.15.2, base-url-2.1.0, html-4.1.1, metadata-3.1.1, playwright-0.7.1
+
+2026-01-19 20:30:49.644 [info] collecting ... 
+2026-01-19 20:30:49.654 [info] collected 22 items
+
+
+2026-01-19 20:30:49.654 [info] <Package Project3_saucedemo.com>
+  <Package tests>
+    <Module test_Discovery.py>
+      <Function test_smoke[chromium]>
+    <Module test_login.py>
+      <Function test_valid_login_with_standard_user[chromium]>
+        Critical smoke test
+        Description: Verify successful login with valid credentials (standard_user)
+        Steps: Navigate to login page → Enter valid username and password → Click login → Verify redirected to inventory page
+        Expected: User successfully logged in, URL is inventory page
+      <Function test_invalid_username[chromium]>
+        Critical test
+        Description: Verify login fails with invalid username
+        Steps: Navigate to login page → Enter invalid username + valid password → Click login → Verify error message displayed
+        Expected: Error message: "Username and password do not match"
+      <Function test_invalid_password[chromium]>
+        Description: Verify login fails with valid username but wrong password
+        Steps: Navigate to login page → Enter valid username + wrong password → Click login → Verify error message displayed
+        Expected: Error message: "Username and password do not match"
+      <Function test_locked_out_user[chromium]>
+        Description: Verify locked out user cannot login
+        Steps: Navigate to login page → Enter locked_out_user credentials → Click login → Verify specific error message
+        Expected: Error message: "Sorry, this user has been locked out"
+      <Function test_empty_username_field[chromium]>
+        Field validation test
+        Description: Verify validation when username field is empty
+        Steps: Navigate to login page → Leave username empty + enter password → Click login → Verify error message
+        Expected: Error message: "Username is required"
+      <Function test_empty_password_field[chromium]>
+        Description: Verify validation when password field is empty
+        Steps: Navigate to login page → Enter username + leave password empty → Click login → Verify error message
+        Expected: Error message: "Password is required"
+      <Function test_empty_both_fields[chromium]>
+        Description: Verify validation when both fields are empty
+        Steps: Navigate to login page → Leave both fields empty → Click login → Verify error message
+        Expected: Error message: "Username is required"
+      <Function test_problem_user_login[chromium]>
+        Description: Verify problem_user can login (but may have UI issues later)
+        Steps: Navigate to login page → Enter problem_user credentials → Click login → Verify login successful
+        Expected: User logged in, redirected to inventory page
+      <Function test_performance_glitch_user_login[chromium]>
+        Description: Verify performance_glitch_user can login (may be slow)
+        Steps: Navigate to login page → Enter performance_glitch_user credentials → Click login → Wait for redirect → Verify success
+        Expected: User logged in after delay, redirected to inventory page
+      <Function test_error_user_login[chromium]>
+        Description: Verify error_user can login
+        Steps: Navigate to login page → Enter error_user credentials → Click login → Verify login successful
+        Expected: User logged in, redirected to inventory page
+      <Function test_visual_user_login[chromium]>
+        Description: Verify visual_user can login
+        Steps: Navigate to login page → Enter visual_user credentials → Click login → Verify login successful
+        Expected: User logged in, redirected to inventory page
+      <Function test_error_message_close_button[chromium]>
+        Description: Verify error message can be closed with X button
+        Steps: Navigate to login page → Trigger error → Click X button on error message → Verify error message disappears
+        Expected: Error message is hidden
+      <Function test_login_page_elements_visible[chromium]>
+
+2026-01-19 20:30:49.655 [info]         Description: Verify all login page elements are displayed
+        Steps: Navigate to login page → Check username field, password field, login button, logo are visible
+        Expected: All elements visible and correctly displayed
+      <Function test_login_button_enabled[chromium]>
+        Description: Verify login button is enabled by default
+        Steps: Navigate to login page → Check login button state
+        Expected: Login button is enabled
+      <Function test_sql_injection_attempt[chromium]>
+        Edge case security test
+        Description: Verify SQL injection in username/password is handled
+        Steps: Navigate to login page → Enter SQL injection string in username → Click login → Verify error or safe handling
+        Expected: Error message or login fails safely (no SQL execution)
+      <Function test_special_characters_in_fields[chromium]>
+        Description: Verify special characters in username/password
+        Steps: Navigate to login page → Enter special chars (@#$%^&*) → Click login → Verify error message
+        Expected: Error message: "Username and password do not match"
+      <Function test_very_long_input[chromium]>
+        Description: Verify handling of extremely long input strings
+        Steps: Navigate to login page → Enter 500+ character string in username → Click login → Verify handled gracefully
+        Expected: Error message or truncation, no crash
+      <Function test_case_sensitivity_username[chromium]>
+        Description: Verify username is case-sensitive
+        Steps: Navigate to login page → Enter "STANDARD_USER" (uppercase) + valid password → Click login
+        Expected: Login fails with error message
+      <Function test_whitespace_in_credentials[chromium]>
+        Description: Verify whitespace in username/password
+        Steps: Navigate to login page → Enter " standard_user " (with spaces) → Click login
+        Expected: Login fails with error message
+      <Function test_multiple_consecutive_login_attempts[chromium]>
+        Description: Verify system handles multiple failed login attempts
+        Steps: Navigate to login page → Attempt login 5 times with wrong password → Verify behavior
+        Expected: Consistent error messages, no lockout (unless intended)
+    <Module test_path_debug.py>
+      <Function test_sys_path[chromium]>
+
+2026-01-19 20:30:49.655 [info] 
+======================================================================
+🎉 TEST SESSION COMPLETED
+======================================================================
+
+2026-01-19 20:30:49.656 [info] ✅ ALL TESTS PASSED!
+======================================================================
+
+
+2026-01-19 20:30:49.657 [info] 
+============================== warnings summary ===============================
+tests\test_login.py:72
+  c:\Users\Horace.000\eclipse-workspace\Python_Project_6_Online_Courses\Freelancing\Playwright_F\Project3_saucedemo.com\tests\test_login.py:72: PytestUnknownMarkWarning: Unknown pytest.mark.validation - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.validation
+
+tests\test_login.py:171
+  c:\Users\Horace.000\eclipse-workspace\Python_Project_6_Online_Courses\Freelancing\Playwright_F\Project3_saucedemo.com\tests\test_login.py:171: PytestUnknownMarkWarning: Unknown pytest.mark.edge_case - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.edge_case
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+2026-01-19 20:30:49.658 [info] - Generated html report: file:///c:/Users/Horace.000/eclipse-workspace/Python_Project_6_Online_Courses/Freelancing/Playwright_F/Project3_saucedemo.com/results_Playwright/2026-01-19_20-30-49/test-report.html -
+========================= 22 tests collected in 0.02s =========================
+
+2026-01-19 20:30:49.720 [info] Pytest discovery completed for workspace c:\Users\Horace.000\eclipse-workspace\Python_Project_6_Online_Courses\Freelancing\Playwright_F\Project3_saucedemo.com
