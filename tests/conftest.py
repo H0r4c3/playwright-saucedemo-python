@@ -113,12 +113,31 @@ def performance_glitch_user_page(page: Page) -> Page:
 
 
 @pytest.fixture
+def error_user_page(page: Page) -> Page:
+    """Fixture that logs in with error_user and returns page"""
+    login = LoginPage(page)
+    login.navigate_to_login_page()
+    login.login(Config.ERROR_USER, Config.PASSWORD)
+    return page
+
+@pytest.fixture
+def visual_user_page(page: Page) -> Page:
+    """Fixture that logs in with visual_user and returns page"""
+    login = LoginPage(page)
+    login.navigate_to_login_page()
+    login.login(Config.VISUAL_USER, Config.PASSWORD)
+    return page
+
+
+@pytest.fixture
 def inventory_page_obj(authenticated_page: Page) -> InventoryPage:
     """
     Fixture that returns InventoryPage object after login
     Use for: Inventory/product tests
     """
-    return InventoryPage(authenticated_page)
+    inventory_page_obj = InventoryPage(authenticated_page)
+    
+    return inventory_page_obj
 
 
 @pytest.fixture
