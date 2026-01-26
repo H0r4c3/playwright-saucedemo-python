@@ -40,7 +40,7 @@ def test_invalid_username(login_page_obj: LoginPage, invalid_user: dict[str, str
     # OR
     login_page_obj.login(invalid_user["username"], invalid_user["password"])
     
-    login_page_obj.is_error_message_displayed()
+    assert login_page_obj.is_error_message_displayed() == True
     
     assert "Username and password do not match any user in this service" in login_page_obj.get_error_message_text()
     
@@ -141,26 +141,55 @@ def test_performance_glitch_user_login(performance_glitch_user_page: Page):
     inventory_page_obj = InventoryPage(performance_glitch_user_page)
     inventory_page_obj.assert_element_visible(inventory_page_obj.page.locator("[data-test=\"inventory-container\"]") )
 
-def test_error_user_login(login_page_obj: LoginPage):
+
+
+def test_error_user_login(error_user_page: Page):
     '''
     Description: Verify error_user can login
     Steps: Navigate to login page → Enter error_user credentials → Click login → Verify login successful
     Expected: User logged in, redirected to inventory page
     '''
+    inventory_error_page_obj = InventoryPage(error_user_page)
+    expect(inventory_error_page_obj.sort_dropdown).to_be_visible()
+    expect(inventory_error_page_obj.sort_dropdown).not_to_have_count(0)
+    
+    sort_option_before = inventory_error_page_obj.get_selected_sort_option_value()
+    #logger.info(f"sort_option_before = {sort_option_before}")
+    assert inventory_error_page_obj.is_products_sorted_by_price() == False
+    
+    inventory_error_page_obj.sort_price_high_to_low()
+    #logger.info(f"Sorting Price (high to low)")
+    
+    sort_option_after = inventory_error_page_obj.get_selected_sort_option_value()
+    #logger.info(f"sort_option_after = {sort_option_after}")
+    assert inventory_error_page_obj.is_products_sorted_by_price(reverse=True) == False
+    assert sort_option_before == sort_option_after
+    
 
-def test_visual_user_login(login_page_obj: LoginPage):
+def test_visual_user_login(visual_user_page: Page):
     '''
     Description: Verify visual_user can login
     Steps: Navigate to login page → Enter visual_user credentials → Click login → Verify login successful
     Expected: User logged in, redirected to inventory page
     '''
+    inventory_visual_user_obj = InventoryPage(visual_user_page)
+    #inventory_visual_user_obj.pause()
+    assert inventory_visual_user_obj.is_visual_user() == True
 
-def test_error_message_close_button(login_page_obj: LoginPage):
+
+def test_error_message_close_button(login_page_obj: LoginPage, invalid_user: dict[str, str]):
     '''
     Description: Verify error message can be closed with X button
     Steps: Navigate to login page → Trigger error → Click X button on error message → Verify error message disappears
     Expected: Error message is hidden
     '''
+    login_page_obj.login(invalid_user["username"], invalid_user["password"])
+    assert login_page_obj.is_error_message_displayed() == True
+    assert "Username and password do not match any user in this service" in login_page_obj.get_error_message_text()
+    
+    login_page_obj.close_error_message()
+    assert login_page_obj.is_error_message_displayed() == False
+    expect(login_page_obj.error_message).not_to_be_attached()
 
 def test_login_page_elements_visible(login_page_obj: LoginPage):
     '''
@@ -175,6 +204,7 @@ def test_login_button_enabled(login_page_obj: LoginPage):
     Steps: Navigate to login page → Check login button state
     Expected: Login button is enabled
     '''
+    assert login_page_obj.login_button.is_enabled() == True
 
 
 #EDGE CASES (Advanced - Priority 3)
