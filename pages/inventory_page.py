@@ -2,10 +2,13 @@
 Inventory Page Object Model
 Handles all interactions with the products/inventory page
 """
-from playwright.sync_api import Page, Locator
+from playwright.sync_api import Page, Locator, expect
 from pages.base_page import BasePage
 from config.config import Config
 from typing import List
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 class InventoryPage(BasePage):
@@ -29,7 +32,7 @@ class InventoryPage(BasePage):
         self.product_names = page.locator(".inventory_item_name")
         self.product_descriptions = page.locator(".inventory_item_desc")
         self.product_prices = page.locator(".inventory_item_price")
-        self.product_images = page.locator(".inventory_item_img")
+        self.product_images = page.locator("img.inventory_item_img")
         
         # Add to cart buttons
         self.add_to_cart_buttons = page.locator("[id^='add-to-cart']")
@@ -37,7 +40,8 @@ class InventoryPage(BasePage):
         
         # Shopping cart
         self.cart_badge = page.locator(".shopping_cart_badge")
-        self.cart_link = page.locator(".shopping_cart_link")
+        self.cart_container = self.cart_container = page.locator("#shopping_cart_container")
+        self.cart_link = page.locator("[data-test=\"shopping-cart-link\"]")
         
         # Sorting dropdown
         self.sort_dropdown = page.locator("[data-test='product-sort-container']")
@@ -160,6 +164,7 @@ class InventoryPage(BasePage):
         }
         self.sort_dropdown.select_option(sort_values[sort_option])
         self.wait_for_content_loaded()
+        logger.info(f"Sorting criteria = {sort_option}")
     
     def sort_name_a_to_z(self):
         """Sort products by name A to Z"""
@@ -263,12 +268,26 @@ class InventoryPage(BasePage):
     
     def get_selected_sort_option(self) -> str:
         """
-        Get currently selected sort option
+        Get currently selected sort option, using get_attribute()
         
         Returns:
             Selected option value (e.g., "az", "lohi")
         """
         return self.get_attribute(self.sort_dropdown, "value") or ""
+    
+    def get_selected_sort_option_value(self) -> str:
+        """
+        Get currently selected sort option, using input_value()
+        Sometimes, this method is better than get_selected_sort_option()!!!
+        
+        Returns:
+            Selected option value (e.g., "az", "lohi")
+        """
+        self.sort_dropdown.wait_for(state="visible")
+        self.sort_dropdown.first.wait_for(state="attached")
+        logger.info(f"sort_option = {self.sort_dropdown.input_value()}")
+        
+        return self.sort_dropdown.input_value() or ""
     
     
     # ==================== VALIDATIONS ====================
@@ -357,6 +376,42 @@ class InventoryPage(BasePage):
         price_values = [float(p.replace("$", "")) for p in prices]
         sorted_prices = sorted(price_values, reverse=reverse)
         return price_values == sorted_prices
+    
+    
+    def is_visual_user(self) -> bool: 
+        # Defensive waits 
+        self.product_images.first.wait_for() 
+        self.product_prices.first.wait_for() 
+        self.cart_link.wait_for() 
+        
+        # 1. Wrong image for first product
+        first_img = self.product_images.first
+        img_src = first_img.get_attribute("src") or ""
+        logger.info(f"1. img_src = {img_src}")
+        has_sl_404 = "sl-404" in img_src
+        
+        # 2. Wrong price for second product 
+        second_price = self.product_prices.nth(1).text_content() or ""
+        second_price = second_price.strip()
+        logger.info(f"2. second_price = {second_price}")
+        
+        # 3. Cart icon shifted 
+        classes = self.cart_container.get_attribute("class") or ""
+        has_visual_failure = "visual_failure" in classes
+        logger.info(f"3. classes = {classes}")
+        logger.info(f"has_visual_failure = {has_visual_failure}")
+        
+        # 4. Add to cart button shifted 
+        classes = self.add_to_cart_buttons.last.get_attribute("class") or ""
+        is_misaligned = "btn_inventory_misaligned" in classes
+        logger.info(f"4. classes = {classes}")
+        logger.info(f"is_misaligned = {is_misaligned}")
+ 
+        
+        return (has_sl_404 and 
+                second_price != "$61.35" and 
+                has_visual_failure and 
+                is_misaligned)
 
 
 # ==================== USAGE EXAMPLES ====================
