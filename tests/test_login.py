@@ -34,10 +34,6 @@ def test_invalid_username(login_page_obj: LoginPage, invalid_user: dict[str, str
     Steps: Navigate to login page → Enter invalid username + valid password → Click login → Verify error message displayed
     Expected: Error message: "Username and password do not match"
     '''
-    #login_page_obj.enter_username("Config.INVALID_USER")
-    #login_page_obj.enter_password(Config.PASSWORD)
-    #login_page_obj.click_login_button()
-    # OR
     login_page_obj.login(invalid_user["username"], invalid_user["password"])
     
     assert login_page_obj.is_error_message_displayed() == True
@@ -65,7 +61,7 @@ def test_locked_out_user(login_page_obj: LoginPage):
     Expected: Error message: "Sorry, this user has been locked out"
     '''
     login_page_obj.enter_username(Config.LOCKED_OUT_USER)
-    login_page_obj.enter_password(Config.PASSWORD)
+    login_page_obj.enter_password(Config.VALID_PASSWORD)
     login_page_obj.click_login_button()
     
     assert "Sorry, this user has been locked out." in login_page_obj.get_error_message_text()
@@ -79,7 +75,7 @@ def test_empty_username_field(login_page_obj: LoginPage):
     Expected: Error message: "Username is required"
     '''
     login_page_obj.clear_username()
-    login_page_obj.enter_password(Config.PASSWORD)
+    login_page_obj.enter_password(Config.VALID_PASSWORD)
     login_page_obj.click_login_button()
     
     assert "Username is required" in login_page_obj.get_error_message_text()
@@ -197,6 +193,9 @@ def test_login_page_elements_visible(login_page_obj: LoginPage):
     Steps: Navigate to login page → Check username field, password field, login button, logo are visible
     Expected: All elements visible and correctly displayed
     '''
+    assert login_page_obj.is_login_page_correct()
+    login_page_obj.assert_login_page_is_correct()
+    
 
 def test_login_button_enabled(login_page_obj: LoginPage):
     '''
@@ -204,19 +203,65 @@ def test_login_button_enabled(login_page_obj: LoginPage):
     Steps: Navigate to login page → Check login button state
     Expected: Login button is enabled
     '''
-    assert login_page_obj.login_button.is_enabled() == True
+    assert login_page_obj.login_button.is_enabled()
+
+
+def test_login_page_structure_quick(login_page_obj: LoginPage):
+    """Quick smoke test - login page structure is correct"""
+    assert login_page_obj.is_login_page_correct()
+
+def test_login_page_structure_detailed(login_page_obj: LoginPage):
+    """Detailed test with specific error messages"""
+    login_page_obj.assert_login_page_is_correct()
+    
+
+@pytest.mark.smoke
+def test_login_page_loads(login_page_obj: LoginPage):
+    """Smoke test - verify login page loads correctly"""
+    assert login_page_obj.is_on_login_page()
+    assert login_page_obj.is_login_page_correct()
 
 
 #EDGE CASES (Advanced - Priority 3)
 
 @pytest.mark.edge_case
-def test_sql_injection_attempt(login_page_obj: LoginPage):
+@pytest.mark.security
+@pytest.mark.parametrize("payload", Helpers.get_sql_injection_payloads())
+def test_sql_injection_attempt(login_page_obj: LoginPage, payload: str):
     '''
     Edge case security test
     Description: Verify SQL injection in username/password is handled
     Steps: Navigate to login page → Enter SQL injection string in username → Click login → Verify error or safe handling
     Expected: Error message or login fails safely (no SQL execution)
+    
+    Test SQL injection strings are handled safely
+    
+    Expected behavior:
+    - Login should fail
+    - Error message should be displayed
+    - No authentication bypass
     '''
+    # Attempt SQL injection
+    login_page_obj.login(payload, Config.VALID_PASSWORD)
+    
+    # CRITICAL: Verify not logged in
+    # This is critical - SQL injection should NEVER bypass authentication.
+    assert not login_page_obj.is_successfully_logged_in(), \
+        f"🚨 CRITICAL: SQL injection '{payload}' bypassed security!"
+    
+    # Verify error handling
+    # The system should show a normal error (not crash).
+    assert login_page_obj.is_error_message_displayed(), \
+        f"No error message for SQL injection: '{payload}'"
+    
+    print(f"✅ SQL injection blocked: {payload}")
+    
+    # Error is Generic (Not SQL Error)
+    error_text = login_page_obj.get_error_message_text()
+    assert "SQL" not in error_text  # Should NOT expose SQL errors
+    assert "syntax" not in error_text.lower()
+    assert "database" not in error_text.lower()
+    
 
 def test_special_characters_in_fields(login_page_obj: LoginPage):
     '''
@@ -224,13 +269,29 @@ def test_special_characters_in_fields(login_page_obj: LoginPage):
     Steps: Navigate to login page → Enter special chars (@#$%^&*) → Click login → Verify error message
     Expected: Error message: "Username and password do not match"
     '''
-
+    login_page_obj.login(username="@#$%^&*", password=Config.VALID_PASSWORD)
+    assert "Username and password do not match any user in this service" in login_page_obj.get_error_message_text()
+    login_page_obj.is_on_login_page()
+    
+    login_page_obj.close_error_message()
+    login_page_obj.clear_username()
+    login_page_obj.clear_password()
+    
+    login_page_obj.login(username=Config.VALID_USER, password="@#$%^&*")
+    assert "Username and password do not match any user in this service" in login_page_obj.get_error_message_text()
+    login_page_obj.is_on_login_page()
+    
+    
 def test_very_long_input(login_page_obj: LoginPage):
     '''
     Description: Verify handling of extremely long input strings
     Steps: Navigate to login page → Enter 500+ character string in username → Click login → Verify handled gracefully
     Expected: Error message or truncation, no crash
     '''
+    username_long = Helpers.generate_long_string(600)
+    login_page_obj.login(username=username_long, password=Config.VALID_PASSWORD)
+    assert "Username and password do not match any user in this service" in login_page_obj.get_error_message_text()
+    
 
 def test_case_sensitivity_username(login_page_obj: LoginPage):
     '''
@@ -238,6 +299,8 @@ def test_case_sensitivity_username(login_page_obj: LoginPage):
     Steps: Navigate to login page → Enter "STANDARD_USER" (uppercase) + valid password → Click login
     Expected: Login fails with error message
     '''
+    login_page_obj.login(username= 'STANDARD_USER', password=Config.VALID_PASSWORD)
+    assert "Username and password do not match any user in this service" in login_page_obj.get_error_message_text()
 
 def test_whitespace_in_credentials(login_page_obj: LoginPage):
     '''
@@ -245,10 +308,17 @@ def test_whitespace_in_credentials(login_page_obj: LoginPage):
     Steps: Navigate to login page → Enter " standard_user " (with spaces) → Click login
     Expected: Login fails with error message
     '''
+    username_with_spaces = 's t a n d a r d _ u s e r'
+    login_page_obj.login(username=username_with_spaces, password=Config.VALID_PASSWORD)
+    assert "Username and password do not match any user in this service" in login_page_obj.get_error_message_text()
 
-def test_multiple_consecutive_login_attempts(login_page_obj: LoginPage):
+#@pytest.mark.parametrize("invalid_passwords", Helpers.generate_random_passwords())
+@pytest.mark.parametrize("invalid_passwords", ['1', '2', '3', '4', '5'])
+def test_multiple_consecutive_login_attempts(login_page_obj: LoginPage, invalid_passwords: str):
     '''
     Description: Verify system handles multiple failed login attempts
     Steps: Navigate to login page → Attempt login 5 times with wrong password → Verify behavior
     Expected: Consistent error messages, no lockout (unless intended)
     '''
+    login_page_obj.login(username= Config.VALID_USER, password=invalid_passwords)
+    assert "Username and password do not match any user in this service" in login_page_obj.get_error_message_text()

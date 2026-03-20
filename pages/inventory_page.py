@@ -51,7 +51,12 @@ class InventoryPage(BasePage):
         self.logout_link = page.locator("#logout_sidebar_link")
         
         # Page title
-        self.page_title = page.locator(".title")
+        #self.page_title = page.locator(".title")
+        self.page_title = page.locator("[data-test=\"title\"]")
+        self.page_header = page.locator('[data-test="secondary-header"] [data-test="title"]')
+        #self.page_header = page.get_by_test_id("secondary-header").get_by_test_id("title")
+
+
     
     # ==================== PAGE URL ====================
     @property
@@ -248,14 +253,14 @@ class InventoryPage(BasePage):
         """
         return self.get_text(self.product_descriptions.nth(index))
     
-    def get_cart_badge_count(self) -> str:
+    def get_cart_badge_count(self) -> int:
         """
         Get the number displayed in shopping cart badge
         
         Returns:
-            Cart item count as string (e.g., "3")
+            Cart item count as integer (e.g., 3)
         """
-        return self.get_text(self.cart_badge)
+        return int(self.get_text(self.cart_badge))
     
     def get_page_title_text(self) -> str:
         """
@@ -264,7 +269,10 @@ class InventoryPage(BasePage):
         Returns:
             Page title (e.g., "Products")
         """
-        return self.get_text(self.page_title)
+        title = self.get_text(self.page_title)
+        self.log.verify(f'Products')
+        
+        return title
     
     def get_selected_sort_option(self) -> str:
         """
@@ -288,6 +296,19 @@ class InventoryPage(BasePage):
         logger.info(f"sort_option = {self.sort_dropdown.input_value()}")
         
         return self.sort_dropdown.input_value() or ""
+    
+    
+    # Add to InventoryPage class in GETTERS section:
+
+    def get_all_product_image_sources(self) -> List[str]:
+        """
+        Get src attributes of all product images
+        
+        Returns:
+            List of image src URLs
+        """
+        images = self.product_images.all()
+        return [img.get_attribute("src") or "" for img in images]
     
     
     # ==================== VALIDATIONS ====================
@@ -379,6 +400,9 @@ class InventoryPage(BasePage):
     
     
     def is_visual_user(self) -> bool: 
+        '''
+        Verify that the inventory page was loaded after login with visual_user
+        '''
         # Defensive waits 
         self.product_images.first.wait_for() 
         self.product_prices.first.wait_for() 

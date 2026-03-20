@@ -1,0 +1,37 @@
+project/
+├── api/
+│   ├── base_api.py
+│   ├── auth_api.py
+│   └── users_api.py
+│
+├── pages/
+│   ├── base_page.py
+│   └── login_page.py
+│
+├── schemas/
+│   └── user_schema.json
+│
+├── test_data/
+│   └── users.py
+│
+├── tests/
+│   ├── api/
+│   │   ├── conftest.py
+│   │   └── test_users_api.py
+│   │
+│   ├── ui/
+│   │   ├── conftest.py
+│   │   └── test_login_ui.py
+│   │
+│   └── integration/
+│       └── test_user_api_ui.py
+│
+├── utils/
+│   └── helpers.py
+│
+├── config/
+│   └── config.py
+│
+├── conftest.py
+├── pytest.ini
+└── .env

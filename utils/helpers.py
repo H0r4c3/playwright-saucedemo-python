@@ -9,6 +9,7 @@ Provides reusable utility functions for tests:
 - API helpers
 - String manipulation
 - Date/time utilities
+- Security (SQL)
 
 Summary - Helpers Provide
 ✅ Wait Utilities
@@ -68,6 +69,10 @@ Cookie management
 Local storage access
 Session management
 
+✅ Security Utilities
+
+Common SQL injection strings for testing
+
 """
 
 import random
@@ -75,7 +80,8 @@ import string
 import re
 from datetime import datetime, timedelta
 from typing import List, Dict, Any, Optional
-from playwright.sync_api import Page, expect, Locator
+from playwright.sync_api import Page, expect, Locator, Cookie
+from utils.test_logger import TestLogger
 import logging
 
 
@@ -84,6 +90,7 @@ class Helpers:
     
     def __init__(self):
         self.logger = logging.getLogger(__name__)
+        self.log = TestLogger(self.__class__.__name__)  # ✅ Logger with class name
     
     
     # ========================================================================
@@ -270,7 +277,15 @@ class Helpers:
     
     
     @staticmethod
-    def generate_random_name(first_names: List[str] = None, last_names: List[str] = None) -> Dict[str, str]:
+    def generate_random_passwords(count: int = 5) -> list[str]:
+        passwords_list = [Helpers.generate_random_password() for _ in range(count)]
+        print(f'passwords_list = {passwords_list}')
+        return passwords_list
+
+    
+    
+    @staticmethod
+    def generate_random_name(first_names: List[str] | None = None, last_names: List[str] | None = None) -> Dict[str, str]:
         """
         Generate random first and last name
         
@@ -323,7 +338,17 @@ class Helpers:
             "last_name": name["last_name"],
             "phone": Helpers.generate_random_phone()
         }
-    
+        
+    @staticmethod
+    def generate_long_string(length: int = 600) -> str:
+        """Generate a long random string of letters and digits."""
+        #log = TestLogger(__class__.__name__)
+        log = TestLogger("Helpers")  # ✅ Hardcode class name
+        characters = string.ascii_letters + string.digits
+        long_string = ''.join(random.choice(characters) for _ in range(length))
+        log.info(f"long_string = {long_string}")
+        return long_string
+
     
     # ========================================================================
     # VALIDATION HELPERS
@@ -631,6 +656,27 @@ class Helpers:
     
     
     @staticmethod
+    def highlight_element_Copilot(page: Page, selector: str, duration: int = 2000):
+        page.evaluate(
+            """
+            (selector, duration) => {
+                const element = document.querySelector(selector);
+                if (element) {
+                    element.style.border = '3px solid red';
+                    element.style.backgroundColor = 'yellow';
+                    setTimeout(() => {
+                        element.style.border = '';
+                        element.style.backgroundColor = '';
+                    }, duration);
+                }
+            }
+            """,
+            selector,
+            duration
+        )
+
+    
+    @staticmethod
     def get_all_text_from_elements(page: Page, selector: str) -> List[str]:
         """
         Get text from all matching elements
@@ -830,7 +876,7 @@ class Helpers:
     
     
     @staticmethod
-    def get_cookies(page: Page) -> List[Dict]:
+    def get_cookies(page: Page) -> List[Cookie]:
         """
         Get all browser cookies
         
@@ -872,3 +918,28 @@ class Helpers:
     def clear_local_storage(page: Page):
         """Clear all local storage"""
         page.evaluate("localStorage.clear()")
+        
+        
+    # ========================================================================
+    # SECURITY HELPERS
+    # ========================================================================
+    
+    @staticmethod
+    def get_sql_injection_payloads() -> List[str]:
+        """
+        Common SQL injection strings for testing
+        
+        Returns:
+            List of SQL injection payloads
+        """
+        
+        return [
+            "' OR '1'='1",
+            "' OR 1=1--",
+            "admin'--",
+            "' OR 'a'='a",
+            "admin' OR '1'='1'--",
+            "' UNION SELECT NULL--",
+            "admin'; DROP TABLE users--",
+            "1' AND '1'='1",
+        ]

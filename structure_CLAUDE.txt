@@ -1,0 +1,67 @@
+project_root/
+│
+├── .env                           # Environment variables
+├── .gitignore                     # Git ignore file
+├── pytest.ini                     # Pytest configuration
+├── requirements.txt               # Python dependencies
+├── README.md                      # Project documentation
+│
+├── config/                        # ✅ Configuration management
+│   ├── __init__.py
+│   └── config.py                  # Centralized config (URLs, timeouts, etc.)
+│
+├── utils/                         # ✅ Helper functions
+│   ├── __init__.py
+│   ├── helpers.py                 # General helpers
+│   ├── api_helpers.py             # API-specific helpers
+│   └── ui_helpers.py              # UI-specific helpers (optional)
+│
+├── pages/                         # ✅ Page Object Model (UI layer)
+│   ├── __init__.py
+│   ├── base_page.py               # Base page class
+│   ├── login_page.py              # Login page object
+│   ├── dashboard_page.py          # Dashboard page object
+│   └── products_page.py           # Products page object
+│
+├── api/                           # ✅ API layer (like pages, but for APIs)
+│   ├── __init__.py
+│   ├── base_api.py                # Base API client
+│   ├── auth_api.py                # Auth endpoints
+│   ├── users_api.py               # User endpoints
+│   ├── products_api.py            # Product endpoints
+│   ├── orders_api.py              # Order endpoints
+│   │
+│   └── schemas/                   # ✅ JSON schema validation
+│       ├── __init__.py
+│       ├── user_schema.py         # User response schemas
+│       ├── product_schema.py      # Product response schemas
+│       └── order_schema.py        # Order response schemas
+│
+├── test_data/                     # ✅ Test data (JSON, CSV, etc.)
+│   ├── users.json                 # User test data
+│   ├── products.json              # Product test data
+│   ├── invalid_data.json          # Invalid data for negative tests
+│   └── credentials.json           # Test credentials (optional)
+│
+├── tests/                         # ✅ All tests
+│   ├── __init__.py
+│   ├── conftest.py                # ✅ MAIN conftest (shared fixtures)
+│   │
+│   ├── ui/                        # ✅ UI tests folder
+│   │   ├── __init__.py
+│   │   ├── conftest.py            # ✅ UI-specific fixtures
+│   │   ├── test_login.py          # Login UI tests
+│   │   ├── test_dashboard.py     # Dashboard UI tests
+│   │   └── test_products.py      # Products UI tests
+│   │
+│   └── api/                       # ✅ API tests folder
+│       ├── __init__.py
+│       ├── conftest.py            # ✅ API-specific fixtures
+│       ├── test_auth_api.py       # Auth API tests
+│       ├── test_users_api.py      # Users API tests
+│       ├── test_products_api.py   # Products API tests
+│       └── test_integration.py    # Combined API + UI tests
+│
+└── reports/                       # ✅ Test reports (auto-generated)
+    ├── html/                      # HTML reports
+    └── screenshots/               # Failed test screenshots

@@ -1,0 +1,59 @@
+# ─────────────────────────────────────────────────────────
+# .env.example — copy to .env and fill in real values
+# NEVER commit .env to git!
+# ─────────────────────────────────────────────────────────
+
+ENV=dev
+
+BASE_URL=https://practicesoftwaretesting.com
+LOGIN_URL=https://practicesoftwaretesting.com/account
+AFTER_LOGIN_URL=https://practicesoftwaretesting.com/account
+
+API_BASE_URL=https://practicesoftwaretesting.com/account
+API_URL=https://practicesoftwaretesting.com/account
+
+
+# Login settings
+VALID_USER=standard_user
+VALID_PASSWORD=secret_sauce
+
+# Invalid login setting
+INVALID_USER=invaliduser_
+INVALID_PASSWORD=invalidpassword_
+
+# Admin login settings
+ADMIN_USERNAME = admin
+ADMIN_PASSWORD = admin
+
+# Other users:
+LOCKED_OUT_USER = locked_out_user
+PROBLEM_USER = problem_user
+PERFORMANCE_GLITCH_USER = performance_glitch_user
+ERROR_USER = error_user
+VISUAL_USER = visual_user
+
+# Login settings
+LOGIN_USER=customer@practicesoftwaretesting.com
+LOGIN_PASS=welcome01
+
+# Test credentials (provided by DummyJSON)
+API_USERNAME=customer@practicesoftwaretesting.com
+API_PASSWORD=welcome01
+
+# Browser settings
+BROWSER=chromium
+HEADLESS=false
+
+# Authentication
+API_USERNAME=your_api_token
+API_PASSWORD=your_api_password
+API_TOKEN=your_api_token
+
+TIMEOUT=10000
+
+# More flexible — you can change settings per environment without editing code.
+HEADLESS=false
+SLOW_MO=500
+
+
+

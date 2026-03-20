@@ -19,10 +19,12 @@ Last updated: 2025
 from playwright.sync_api import Page, Locator, expect
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from config.config import Config
+from utils.test_logger import TestLogger
 from typing import Optional
 import logging
 import re
 import time
+
 
 logger = logging.getLogger(__name__)
 
@@ -50,7 +52,7 @@ class BasePage:
         """
         self.page = page
         self.timeout = 30000  # Default timeout in milliseconds
-        
+        self.log = TestLogger(self.__class__.__name__)  # ✅ Logger with class name
         
         
     # ==================== PAGE URL ====================
@@ -59,6 +61,39 @@ class BasePage:
         """Return the base page URL from config"""
         return Config.BASE_URL
     
+    
+    # ==================== HELPERS ====================
+    
+    def get_text_safe(self, locator: Locator) -> str:
+        """
+        Safely get text content from locator, handling None
+        Avoid the error with str or None
+        
+        Args:
+            locator: Playwright Locator object
+            
+        Returns:
+            Trimmed text content or empty string
+        """
+        self.log.action("Getting text from element")
+        text = (locator.text_content() or "").strip()
+        self.log.debug(f"Retrieved text: '{text}'")
+        
+        return text
+    
+    def get_attribute_safe(self, locator: Locator, attribute: str) -> str:
+        """
+        Safely get attribute value from locator, handling None
+        Avoid the error with str or None
+        
+        Args:
+            locator: Playwright Locator object
+            attribute: Attribute name
+            
+        Returns:
+            Attribute value or empty string
+        """
+        return locator.get_attribute(attribute) or ""
     
     
     # ========================================
@@ -72,9 +107,11 @@ class BasePage:
         Args:
             url: Full URL to navigate to
         """
-        logger.info(f"Navigating to: {url}")
+        #logger.info(f"Navigating to: {url}")
+        self.log.action(f"Navigating to: {url}")
         self.page.goto(url)
         self.wait_for_page_load()
+        self.log.verify("Page loaded successfully")
     
     def refresh(self):
         """Refresh/reload the current page."""
@@ -127,8 +164,10 @@ class BasePage:
             timeout: Max wait time in milliseconds (optional)
         """
         timeout = timeout or self.timeout
-        logger.info(f"Waiting for element to be visible")
+        #logger.info(f"Waiting for element to be visible")
+        self.log.step("Waiting for element to be visible")
         expect(locator).to_be_visible(timeout=timeout)
+        self.log.verify("Element is visible")
     
     def wait_for_element_hidden(self, locator: Locator, timeout: Optional[int] = None):
         """
@@ -328,7 +367,8 @@ class BasePage:
         Args:
             title: Expected page title
         """
-        logger.info(f"Asserting title is: {title}")
+        #logger.info(f"Asserting title is: {title}")
+        self.log.verify(f"Asserting title is: {title}")
         expect(self.page).to_have_title(title)
     
     def assert_title_contains(self, text: str):
@@ -338,7 +378,8 @@ class BasePage:
         Args:
             text: Text that should be in title
         """
-        logger.info(f"Asserting title contains: {text}")
+        #logger.info(f"Asserting title contains: {text}")
+        self.log.verify(f"Asserting title contains: {text}")
         expect(self.page).to_have_title(re.compile(f".*{re.escape(text)}.*"))
     
     def assert_element_visible(self, locator: Locator):

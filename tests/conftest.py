@@ -13,6 +13,54 @@ Works with the GLOBAL conftest.py in project root for:
 - Logging and reporting
 
 Add fixtures here as your project grows!
+
+Special User Page Fixtures (Login and Return Page):
+pythonproblem_user_page
+performance_glitch_user_page
+error_user_page
+visual_user_page
+
+User Credential Fixtures (Return Dict):
+pythonvalid_credentials
+invalid_user
+locked_out_user
+problem_user
+performance_glitch_user
+error_user
+visual_user
+invalid_credentials
+
+Inventory Fixtures:
+pythoninventory_page_obj
+inventory_with_items_in_cart
+inventory_sorted_by_price
+
+Cart Fixtures:
+pythoncart_page_empty
+cart_page_with_one_item
+cart_page_with_multiple_items
+cart_page_obj
+
+Checkout Step 1 Fixtures:
+pythoncheckout_step_one
+checkout_step_one_with_multiple_items
+
+Checkout Step 2 Fixtures:
+pythoncheckout_step_two
+checkout_step_two_with_multiple_items
+
+Checkout Step 3 Fixture:
+pythoncheckout_complete
+
+Checkout Data Fixtures:
+pythonvalid_checkout_info
+alternative_checkout_info
+invalid_checkout_info_empty_first_name
+invalid_checkout_info_empty_last_name
+invalid_checkout_info_empty_postal_code
+
+Cleanup Fixture:
+pythonclear_cart_after_test  # Only ONE autouse cleanup
 ============================================================================
 """
 
@@ -43,7 +91,6 @@ from config.config import Config
 
 # Import utilities (if you have them)
 # from utils.helpers import Helpers
-
 
 # ============================================================================
 # BASIC PAGE OBJECT FIXTURES
@@ -77,11 +124,11 @@ def login_page_obj(page: Page) -> LoginPage:
     login_page_obj = LoginPage(page)
     login_page_obj.navigate_to_login_page()
     
-    return login_page_obj
+    return login_page_obj  # Return LoginPage object for tests that need to interact ONLY with login page (NOT with other pages)
 
 
 @pytest.fixture
-def authenticated_page(page: Page):
+def authenticated_page(page: Page) -> Page:
     """
     Start at inventory page (already logged in)
     Fixture that logs in with valid credentials and returns page
@@ -96,74 +143,66 @@ def authenticated_page(page: Page):
 
 @pytest.fixture
 def problem_user_page(page: Page) -> Page:
-    """Fixture that logs in with problem_user and returns page"""
+    """Fixture that logs in with problem_user and returns page
+    Fixture that logs in with problem_user and returns page
+    
+    Problem user has known UI issues:
+    - All product images show 404 error
+    - Other visual bugs
+    
+    Use for: Tests verifying problem_user bugs
+    """
     login = LoginPage(page)
     login.navigate_to_login_page()
-    login.login(Config.PROBLEM_USER, Config.PASSWORD)
+    login.login(Config.PROBLEM_USER, Config.VALID_PASSWORD)
     return page
 
 
 @pytest.fixture
 def performance_glitch_user_page(page: Page) -> Page:
-    """Fixture that logs in with performance_glitch_user and returns page"""
+    """Fixture that logs in with performance_glitch_user and returns page
+    Performance glitch user has:
+    - Slow page loads
+    - Delayed responses
+    Use for: Performance tests
+    """
     login = LoginPage(page)
     login.navigate_to_login_page()
-    login.login(Config.PERFORMANCE_GLITCH_USER, Config.PASSWORD)
+    login.login(Config.PERFORMANCE_GLITCH_USER, Config.VALID_PASSWORD)
     return page
 
 
 @pytest.fixture
-def error_user_page(page: Page) -> Page:
-    """Fixture that logs in with error_user and returns page"""
-    login = LoginPage(page)
-    login.navigate_to_login_page()
-    login.login(Config.ERROR_USER, Config.PASSWORD)
-    return page
+def error_user_page(login_page_obj: LoginPage) -> Page:
+    """Fixture that logs in with error_user and returns page
+    Error user may have:
+    - Random errors during checkout
+    - Product sorting issues
+    
+    Use for: Error handling tests
+    """
+    #login = LoginPage(page)
+    #login.navigate_to_login_page()
+    login_page_obj.login(Config.ERROR_USER, Config.VALID_PASSWORD)
+    return login_page_obj.page
+
 
 @pytest.fixture
 def visual_user_page(page: Page) -> Page:
-    """Fixture that logs in with visual_user and returns page"""
+    """Fixture that logs in with visual_user and returns page
+    
+    Visual user has:
+    - Misaligned UI elements
+    - Shifted cart icon
+    - Wrong images
+    
+    Use for: Visual regression tests
+    """
     login = LoginPage(page)
     login.navigate_to_login_page()
-    login.login(Config.VISUAL_USER, Config.PASSWORD)
+    login.login(Config.VISUAL_USER, Config.VALID_PASSWORD)
     return page
 
-
-@pytest.fixture
-def inventory_page_obj(authenticated_page: Page) -> InventoryPage:
-    """
-    Fixture that returns InventoryPage object after login
-    Use for: Inventory/product tests
-    """
-    inventory_page_obj = InventoryPage(authenticated_page)
-    
-    return inventory_page_obj
-
-
-@pytest.fixture
-def cart_page_with_items(authenticated_page: Page) -> CartPage:
-    """
-    Fixture that adds items to cart and navigates to cart page
-    Use for: Cart tests that need pre-populated cart
-    """
-    inventory = InventoryPage(authenticated_page)
-    inventory.add_product_to_cart_by_index(0)
-    inventory.add_product_to_cart_by_index(1)
-    inventory.click_cart()
-    
-    return CartPage(authenticated_page)
-
-
-@pytest.fixture
-def cart_page_empty(authenticated_page: Page) -> CartPage:
-    """
-    Fixture that navigates to empty cart page
-    Use for: Empty cart tests
-    """
-    cart = CartPage(authenticated_page)
-    cart.navigate_to_cart_page()
-    
-    return cart
 
 
 @pytest.fixture
@@ -217,7 +256,7 @@ def invalid_user() -> dict:
     """Invalid user credentials"""
     return {
         "username": Config.INVALID_USER,
-        "password": Config.PASSWORD
+        "password": Config.VALID_PASSWORD
     }
 
 @pytest.fixture
@@ -225,7 +264,7 @@ def locked_out_user() -> dict:
     """Locked out user credentials"""
     return {
         "username": Config.LOCKED_OUT_USER,
-        "password": Config.PASSWORD
+        "password": Config.VALID_PASSWORD
     }
 
 @pytest.fixture
@@ -233,15 +272,17 @@ def problem_user() -> dict:
     """Problem user credentials"""
     return {
         "username": Config.PROBLEM_USER,
-        "password": Config.PASSWORD
+        "password": Config.VALID_PASSWORD
     }
+    
+
 
 @pytest.fixture
 def performance_glitch_user():
     """Performance glitch user credentials"""
     return {
         "username": Config.PERFORMANCE_GLITCH_USER,
-        "password": Config.PASSWORD
+        "password": Config.VALID_PASSWORD
     }
 
 @pytest.fixture
@@ -249,7 +290,7 @@ def error_user() -> dict:
     """Error user credentials"""
     return {
         "username": Config.ERROR_USER,
-        "password": Config.PASSWORD
+        "password": Config.VALID_PASSWORD
     }
 
 @pytest.fixture
@@ -257,7 +298,7 @@ def visual_user():
     """Visual user credentials"""
     return {
         "username": Config.VISUAL_USER,
-        "password": Config.PASSWORD
+        "password": Config.VALID_PASSWORD
     }
 
 @pytest.fixture
@@ -280,6 +321,111 @@ def checkout_information() -> dict:
         "last_name": "Doe",
         "postal_code": "12345"
     }
+
+# ================================================================= #
+# ==================== INVENTORY PAGE FIXTURES ==================== #
+# ================================================================= #
+
+@pytest.fixture
+def inventory_page_obj(authenticated_page: Page) -> InventoryPage:
+    """
+    Fixture that returns InventoryPage object after login
+    Use for: Inventory/product tests
+    """
+    inventory_page_obj = InventoryPage(authenticated_page)
+    
+    return inventory_page_obj
+
+
+@pytest.fixture
+def inventory_with_items_in_cart(authenticated_page: Page) -> InventoryPage:
+    """
+    Fixture that returns InventoryPage with 2 items already in cart
+    
+    Use for: Tests that need pre-populated cart
+    """
+    inventory = InventoryPage(authenticated_page)
+    inventory.add_product_to_cart_by_index(0)
+    inventory.add_product_to_cart_by_index(1)
+    return inventory
+
+
+@pytest.fixture
+def inventory_sorted_by_price(authenticated_page: Page) -> InventoryPage:
+    """
+    Fixture that returns InventoryPage sorted by price (low to high)
+    
+    Use for: Tests that need sorted products
+    """
+    inventory = InventoryPage(authenticated_page)
+    inventory.sort_price_low_to_high()
+    return inventory
+
+
+# ==================== CLEANUP FIXTURES ====================
+
+@pytest.fixture(autouse=True)
+def clear_cart_after_inventory_test(page: Page):
+    """
+    Fixture that clears cart after each inventory test
+    Runs automatically after every test
+    
+    Use: Auto-cleanup to ensure test independence
+    """
+    yield  # Test runs here
+    
+    # Cleanup after test
+    try:
+        current_url = page.url
+        if "inventory.html" in current_url or "cart.html" in current_url:
+            inventory = InventoryPage(page)
+            
+            # Remove all items if cart has items
+            if inventory.is_cart_badge_displayed():
+                # Get count and remove all
+                badge_count = int(inventory.get_cart_badge_count())
+                for _ in range(badge_count):
+                    if inventory.remove_buttons.count() > 0:
+                        inventory.remove_buttons.first.click()
+    except Exception as e:
+        # Ignore cleanup errors (test might have failed before adding items)
+        pass
+
+
+# ==================== USAGE EXAMPLES ====================
+
+"""
+Example usage in test_inventory.py:
+
+# Using authenticated_page (standard user)
+def test_products_displayed(authenticated_page):
+    inventory = InventoryPage(authenticated_page)
+    assert inventory.get_product_count() == 6
+
+# Using inventory_page_obj (cleaner)
+def test_products_displayed(inventory_page_obj):
+    assert inventory_page_obj.get_product_count() == 6
+
+# Using problem_user_page
+def test_problem_user_images(problem_user_page, helpers):
+    inventory = InventoryPage(problem_user_page)
+    images = inventory.product_images.all()
+    src_list = [img.get_attribute("src") for img in images]
+    assert helpers.are_all_images_same_source(src_list)
+
+# Using inventory_with_items_in_cart
+def test_cart_badge_shows_correct_count(inventory_with_items_in_cart):
+    # Cart already has 2 items
+    assert inventory_with_items_in_cart.get_cart_badge_count() == "2"
+
+# Using performance_glitch_user_page
+@pytest.mark.slow
+def test_performance_user(performance_glitch_user_page):
+    inventory = InventoryPage(performance_glitch_user_page)
+    assert inventory.is_on_inventory_page()
+"""
+
+
 
 
 # ==================== UTILITY FIXTURES ====================
@@ -314,15 +460,308 @@ def clear_cart_after_test(page: Page):
         pass  # Ignore if not logged in or cart doesn't exist
 
 
+# ============================================================================
+# CART PAGE FIXTURES
+# ============================================================================
+
+@pytest.fixture
+def cart_page_empty(authenticated_page: Page) -> CartPage:
+    """
+    Fixture that navigates to empty cart page
+    Fixture that returns empty CartPage object
+    Use for: Empty cart tests
+    Use for: Tests that need to start with empty cart
+    """
+    cart = CartPage(authenticated_page)
+    cart.navigate_to_cart_page()
+    
+    return cart
+
+
+@pytest.fixture
+def cart_page_with_one_item(authenticated_page: Page) -> CartPage:
+    """
+    Fixture that returns CartPage with 1 item already added
+    
+    Use for: Tests that need cart with single item
+    """
+    inventory = InventoryPage(authenticated_page)
+    inventory.add_product_to_cart_by_index(0)
+    inventory.click_cart()
+    return CartPage(authenticated_page)
+
+
+@pytest.fixture
+def cart_page_with_multiple_items(authenticated_page: Page) -> CartPage:
+    """
+    Fixture that returns CartPage with 3 items already added
+    
+    Use for: Tests that need cart with multiple items
+    """
+    inventory = InventoryPage(authenticated_page)
+    inventory.add_product_to_cart_by_index(0)
+    inventory.add_product_to_cart_by_index(1)
+    inventory.add_product_to_cart_by_index(2)
+    inventory.click_cart()
+    
+    return CartPage(authenticated_page)
+
+
+@pytest.fixture
+def cart_page_obj(authenticated_page: Page) -> CartPage:
+    """
+    Fixture that returns CartPage object
+    User must add items and navigate to cart manually
+    
+    Use for: Tests that need direct CartPage access
+    """
+    return CartPage(authenticated_page)
+
+
+# ============================================================================
+# CHECKOUT PAGE FIXTURES - STEP 1 (Customer Info)
+# ============================================================================
+
+@pytest.fixture
+def checkout_step_one(authenticated_page: Page) -> CheckoutPage:
+    """
+    Fixture that navigates to checkout step 1 with 1 item in cart
+    
+    Use for: Checkout step 1 (customer information) tests
+    """
+    inventory = InventoryPage(authenticated_page)
+    inventory.add_product_to_cart_by_index(0)
+    inventory.click_cart()
+    
+    cart = CartPage(authenticated_page)
+    cart.click_checkout()
+    
+    return CheckoutPage(authenticated_page)
+
+
+@pytest.fixture
+def checkout_step_one_with_multiple_items(authenticated_page: Page) -> CheckoutPage:
+    """
+    Fixture that navigates to checkout step 1 with 3 items in cart
+    
+    Use for: Checkout tests with multiple items
+    """
+    inventory = InventoryPage(authenticated_page)
+    inventory.add_product_to_cart_by_index(0)
+    inventory.add_product_to_cart_by_index(1)
+    inventory.add_product_to_cart_by_index(2)
+    inventory.click_cart()
+    
+    cart = CartPage(authenticated_page)
+    cart.click_checkout()
+    
+    return CheckoutPage(authenticated_page)
+
+
+# ============================================================================
+# CHECKOUT PAGE FIXTURES - STEP 2 (Order Review)
+# ============================================================================
+
+@pytest.fixture
+def checkout_step_two(authenticated_page: Page) -> CheckoutPage:
+    """
+    Fixture that completes step 1 and navigates to step 2 (order review)
+    
+    Use for: Checkout step 2 (order overview) tests
+    """
+    inventory = InventoryPage(authenticated_page)
+    inventory.add_product_to_cart_by_index(0)
+    inventory.click_cart()
+    
+    cart = CartPage(authenticated_page)
+    cart.click_checkout()
+    
+    checkout = CheckoutPage(authenticated_page)
+    checkout.complete_step_one("John", "Doe", "12345")
+    
+    return checkout
+
+
+@pytest.fixture
+def checkout_step_two_with_multiple_items(authenticated_page: Page) -> CheckoutPage:
+    """
+    Fixture that navigates to step 2 with 3 items
+    
+    Use for: Order review tests with multiple items
+    """
+    inventory = InventoryPage(authenticated_page)
+    inventory.add_product_to_cart_by_index(0)
+    inventory.add_product_to_cart_by_index(1)
+    inventory.add_product_to_cart_by_index(2)
+    inventory.click_cart()
+    
+    cart = CartPage(authenticated_page)
+    cart.click_checkout()
+    
+    checkout = CheckoutPage(authenticated_page)
+    checkout.complete_step_one("Jane", "Smith", "90210")
+    
+    return checkout
+
+
+# ============================================================================
+# CHECKOUT PAGE FIXTURES - STEP 3 (Complete)
+# ============================================================================
+
+@pytest.fixture
+def checkout_complete(authenticated_page: Page) -> CheckoutPage:
+    """
+    Fixture that completes entire checkout and navigates to completion page
+    
+    Use for: Order completion tests
+    """
+    inventory = InventoryPage(authenticated_page)
+    inventory.add_product_to_cart_by_index(0)
+    inventory.click_cart()
+    
+    cart = CartPage(authenticated_page)
+    cart.click_checkout()
+    
+    checkout = CheckoutPage(authenticated_page)
+    checkout.complete_step_one("John", "Doe", "12345")
+    checkout.click_finish()
+    
+    return checkout
+
+
+# ============================================================================
+# TEST DATA FIXTURES
+# ============================================================================
+
+@pytest.fixture
+def valid_checkout_info() -> dict:
+    """
+    Fixture that returns valid checkout information
+    
+    Use for: Checkout tests that need customer data
+    """
+    return {
+        "first_name": "John",
+        "last_name": "Doe",
+        "postal_code": "12345"
+    }
+
+
+@pytest.fixture
+def alternative_checkout_info() -> dict:
+    """
+    Fixture that returns alternative checkout information
+    
+    Use for: Tests that need different customer data
+    """
+    return {
+        "first_name": "Jane",
+        "last_name": "Smith",
+        "postal_code": "90210"
+    }
+
+
+@pytest.fixture
+def invalid_checkout_info_empty_first_name() -> dict:
+    """
+    Fixture that returns checkout info with empty first name
+    
+    Use for: Negative validation tests
+    """
+    return {
+        "first_name": "",
+        "last_name": "Doe",
+        "postal_code": "12345"
+    }
+
+
+@pytest.fixture
+def invalid_checkout_info_empty_last_name() -> dict:
+    """
+    Fixture that returns checkout info with empty last name
+    
+    Use for: Negative validation tests
+    """
+    return {
+        "first_name": "John",
+        "last_name": "",
+        "postal_code": "12345"
+    }
+
+
+@pytest.fixture
+def invalid_checkout_info_empty_postal_code() -> dict:
+    """
+    Fixture that returns checkout info with empty postal code
+    
+    Use for: Negative validation tests
+    """
+    return {
+        "first_name": "John",
+        "last_name": "Doe",
+        "postal_code": ""
+    }
+
+
+# ============================================================================
+# USAGE EXAMPLES
+# ============================================================================
+
+"""
+Example usage in test_cart.py:
+
+# Using cart_page_with_one_item fixture
+def test_remove_item(cart_page_with_one_item):
+    # Cart already has 1 item
+    cart_page_with_one_item.remove_item_by_index(0)
+    assert cart_page_with_one_item.is_cart_empty()
+
+# Using cart_page_with_multiple_items fixture
+def test_cart_displays_all_items(cart_page_with_multiple_items):
+    # Cart already has 3 items
+    assert cart_page_with_multiple_items.get_cart_item_count() == 3
+
+
+Example usage in test_checkout.py:
+
+# Using checkout_step_one fixture
+def test_empty_first_name_error(checkout_step_one):
+    # Already at checkout step 1
+    checkout_step_one.enter_last_name("Doe")
+    checkout_step_one.enter_postal_code("12345")
+    checkout_step_one.click_continue()
+    assert checkout_step_one.is_error_message_displayed()
+
+# Using checkout_step_two fixture
+def test_order_review_displays_items(checkout_step_two):
+    # Already at step 2 (order review)
+    assert checkout_step_two.is_on_checkout_step_two()
+    assert checkout_step_two.get_item_count_in_review() == 1
+
+# Using valid_checkout_info fixture
+def test_valid_checkout(checkout_step_one, valid_checkout_info):
+    checkout_step_one.complete_step_one(
+        valid_checkout_info["first_name"],
+        valid_checkout_info["last_name"],
+        valid_checkout_info["postal_code"]
+    )
+    assert checkout_step_one.is_on_checkout_step_two()
+
+# Using checkout_complete fixture
+def test_completion_message(checkout_complete):
+    # Order already completed
+    assert checkout_complete.is_on_checkout_complete()
+    assert checkout_complete.is_order_complete_message_displayed()
+"""
 
 
 
 # Uncomment and customize as you add more pages:
 
-#@pytest.fixture
-#def login_page(page: Page) -> LoginPage:
-#    """LoginPage instance"""
-#    return LoginPage(page)
+# @pytest.fixture
+# def login_page(page: Page) -> LoginPage:
+#     """LoginPage instance"""
+#     return LoginPage(page)
 
 
 # @pytest.fixture
@@ -575,6 +1014,9 @@ def search_term(request):
             assert home_page.get_product_count() > 0
     """
     return request.param
+
+
+
 
 
 # @pytest.fixture(params=["Hand Tools", "Power Tools", "Other"])

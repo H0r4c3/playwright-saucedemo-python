@@ -30,6 +30,7 @@ playwright-report/
 blob-report/
 trace.zip
 *.zip
+todo_list
 
 # Playwright videos & screenshots
 videos/

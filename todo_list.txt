@@ -1,0 +1,19 @@
+Logs for all the methods in BasePage and in LoginPage
+
+Questions about modified files and untracked files (for commit)
+
+To set the better/correct Locators in InventoryPage class
+
+Why require_env should stay outside Config class?
+Why Config class has no __init__?
+Why get_valid_credentials() and not VALID_USER = require_env("VALID_USER") where def require_env(name: str) -> str: 
+    '''
+    This method is helping avoid the error with str or None
+    '''
+    value = os.getenv(name) 
+    if value is None: 
+        raise ValueError(f"{name} is not set in .env") 
+    
+    return value
+
+

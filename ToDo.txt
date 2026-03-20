@@ -1,0 +1,3 @@
+In conftest.py, why we have the next 2 lines in many fixtures?????????
+login = LoginPage(page)
+login.navigate_to_login_page()
