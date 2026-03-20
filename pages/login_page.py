@@ -71,9 +71,13 @@ class LoginPage(BasePage):
         Complete login action with username and password
         This is the main method used in most tests
         """
+        self.log.action(f"Login with username and password")
+        self.log.action(f"Enter username: {username}")
         self.enter_username(username)
+        self.log.action(f"Enter password: ******")
         self.enter_password(password)
         self.click_login_button()
+        self.log.verify(f"Page loaded successfully")
     
     def login_with_valid_credentials(self):
         """
@@ -104,7 +108,8 @@ class LoginPage(BasePage):
     
     def get_error_message_text(self) -> str:
         """Get the text of the error message"""
-        logger.info(f"Error message: {self.get_text(self.error_message)}")
+        #logger.info(f"Error message: {self.get_text(self.error_message)}")
+        self.log.error(f"Error message: {self.get_text(self.error_message)}")
         return self.get_text(self.error_message)
     
     def get_username_value(self) -> str:
@@ -147,6 +152,79 @@ class LoginPage(BasePage):
     def is_password_field_empty(self) -> bool:
         """Check if password field is empty"""
         return self.get_password_value() == ""
+    
+    
+    
+    # ==================== PAGE STRUCTURE VALIDATIONS ====================
+    
+    def is_login_page_correct(self) -> bool:
+        """
+        Quick boolean check if login page structure is correct
+        Used for quick validation, smoke tests
+        
+        Returns:
+            True if all elements are visible and have correct content
+        """
+        return (
+            self.is_visible(self.username_input) and
+            self.is_visible(self.password_input) and
+            self.is_visible(self.login_button) and
+            self.is_visible(self.login_logo) and
+            self.get_username_placeholder() == "Username" and
+            self.get_password_placeholder() == "Password" and
+            self.get_login_button_text() == "Login" and
+            self.get_logo_text() == "Swag Labs"
+        )
+    
+    def assert_login_page_is_correct(self):
+        """
+        Assert login page structure is correct with detailed error messages
+        Raises AssertionError if any validation fails
+        Used when detailed validation needed
+        """
+        assert self.is_visible(self.username_input), "Username input not visible"
+        assert self.is_visible(self.password_input), "Password input not visible"
+        assert self.is_visible(self.login_button), "Login button not visible"
+        assert self.is_visible(self.login_logo), "Logo not visible"
+        
+        username_placeholder = self.get_username_placeholder()
+        assert username_placeholder == "Username", f"Username placeholder should be 'Username', got '{username_placeholder}'"
+        
+        password_placeholder = self.get_password_placeholder()
+        assert password_placeholder == "Password", f"Password placeholder should be 'Password', got '{password_placeholder}'"
+        
+        button_text = self.get_login_button_text()
+        assert button_text == "Login", f"Login button text should be 'Login', got '{button_text}'"
+        
+        logo_text = self.get_logo_text()
+        assert logo_text == "Swag Labs", f"Logo text should be 'Swag Labs', got '{logo_text}'"
+    
+    # Helper getters for cleaner validation
+    def get_username_placeholder(self) -> str:
+        """Get username input placeholder text"""
+        username_input_placeholder = self.username_input.get_attribute("placeholder") or ""
+        logger.info(f"username_input_placeholder: {username_input_placeholder}")
+        return username_input_placeholder
+    
+    def get_password_placeholder(self) -> str:
+        """Get password input placeholder text"""
+        password_input_placeholder = self.password_input.get_attribute("placeholder") or ""
+        logger.info(f"password_input_placeholder: {password_input_placeholder}")
+        return password_input_placeholder
+    
+    def get_login_button_text(self) -> str:
+        """Get login button text"""
+        #login_button_text = self.login_button.text_content() or ""
+        # text_content() does not work here!!! because the html code has <input value="Login">
+        login_button_text = self.login_button.get_attribute("value") or ""
+        logger.info(f"login_button_text: {login_button_text}")
+        return login_button_text.strip() if login_button_text else ""
+    
+    def get_logo_text(self) -> str:
+        """Get logo text"""
+        login_logo_text = self.login_logo.text_content() or ""
+        logger.info(f"login_logo_text: {login_logo_text}")
+        return login_logo_text.strip() if login_logo_text else ""
 
 
 # ==================== USAGE EXAMPLES ====================
